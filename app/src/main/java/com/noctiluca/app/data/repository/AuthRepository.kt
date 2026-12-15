@@ -13,12 +13,15 @@ import com.noctiluca.app.domain.model.AuthSession
 import com.noctiluca.app.domain.model.UserProfile
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.onEach
+import java.util.concurrent.atomic.AtomicBoolean
 
 class AuthRepository(
     private val backendApi: NoctilucaBackendApi,
     private val preferencesStore: UserPreferencesStore,
     private val tokenProvider: TokenProvider
 ) {
+    private val startupSynced = AtomicBoolean(false)
+
     val sessionFlow: Flow<AuthSession> = preferencesStore.sessionFlow.onEach { session ->
         tokenProvider.setToken(session.token)
     }
@@ -27,6 +30,13 @@ class AuthRepository(
         val session = preferencesStore.getSessionSnapshot()
         tokenProvider.setToken(session.token)
         return session
+    }
+
+    suspend fun ensureSessionRestoredOnce() {
+        val session = initializeSession()
+        if (session.isAuthenticated && startupSynced.compareAndSet(false, true)) {
+            refreshProfile()
+        }
     }
 
     suspend fun register(

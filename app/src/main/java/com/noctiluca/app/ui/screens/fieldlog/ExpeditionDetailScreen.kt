@@ -48,6 +48,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -74,9 +75,9 @@ fun ExpeditionDetailScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
-    var showEditExpedition by remember { mutableStateOf(false) }
-    var editingObservation by remember { mutableStateOf<TargetObservation?>(null) }
-    var showAddObservation by remember { mutableStateOf(false) }
+    var showEditExpedition by rememberSaveable { mutableStateOf(false) }
+    var editingObservationId by rememberSaveable { mutableStateOf<String?>(null) }
+    var showAddObservation by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(state.feedbackMessage) {
         val msg = state.feedbackMessage
@@ -111,7 +112,7 @@ fun ExpeditionDetailScreen(
             if (state.expedition != null) {
                 FloatingActionButton(
                     onClick = {
-                        editingObservation = null
+                        editingObservationId = null
                         showAddObservation = true
                     },
                     containerColor = MaterialTheme.colorScheme.primary,
@@ -220,7 +221,7 @@ fun ExpeditionDetailScreen(
                         subtitle = "Add nebulae, galaxies, or Milky Way panels with ISO, focal length, shutter speed, and frame count.",
                         actionLabel = "Add First Target",
                         onAction = {
-                            editingObservation = null
+                            editingObservationId = null
                             showAddObservation = true
                         }
                     )
@@ -233,7 +234,7 @@ fun ExpeditionDetailScreen(
                             viewModel.toggleCaptured(target.id, checked)
                         },
                         onEdit = {
-                            editingObservation = target
+                            editingObservationId = target.id
                             showAddObservation = true
                         },
                         onDelete = { viewModel.deleteObservation(target.id) }
@@ -263,12 +264,13 @@ fun ExpeditionDetailScreen(
     }
 
     if (showAddObservation) {
+        val editingObservation = currentExp?.observations?.firstOrNull { it.id == editingObservationId }
         ObservationEditorDialog(
             existing = editingObservation,
             onDismiss = { showAddObservation = false },
             onSave = { name, code, focal, iso, shutter, frames, captured, notes ->
                 viewModel.saveObservation(
-                    observationId = editingObservation?.id,
+                    observationId = editingObservationId,
                     objectName = name,
                     catalogCode = code,
                     focalLengthMm = focal,
@@ -365,16 +367,16 @@ private fun ObservationEditorDialog(
     onDismiss: () -> Unit,
     onSave: (String, String, Int, Int, Double, Int, Boolean, String) -> Unit
 ) {
-    var objectName by remember { mutableStateOf(existing?.objectName ?: "") }
-    var catalogCode by remember { mutableStateOf(existing?.catalogCode ?: "") }
-    var focalText by remember { mutableStateOf((existing?.focalLengthMm ?: 135).toString()) }
-    var isoText by remember { mutableStateOf((existing?.iso ?: 1600).toString()) }
-    var shutterText by remember { mutableStateOf((existing?.shutterSeconds ?: 15.0).toString()) }
-    var framesText by remember { mutableStateOf((existing?.frameCount ?: 40).toString()) }
-    var captured by remember { mutableStateOf(existing?.captured ?: false) }
-    var fieldNotes by remember { mutableStateOf(existing?.fieldNotes ?: "") }
-    var validationError by remember { mutableStateOf<String?>(null) }
-    var showCalc by remember { mutableStateOf(false) }
+    var objectName by rememberSaveable { mutableStateOf(existing?.objectName ?: "") }
+    var catalogCode by rememberSaveable { mutableStateOf(existing?.catalogCode ?: "") }
+    var focalText by rememberSaveable { mutableStateOf((existing?.focalLengthMm ?: 135).toString()) }
+    var isoText by rememberSaveable { mutableStateOf((existing?.iso ?: 1600).toString()) }
+    var shutterText by rememberSaveable { mutableStateOf((existing?.shutterSeconds ?: 15.0).toString()) }
+    var framesText by rememberSaveable { mutableStateOf((existing?.frameCount ?: 40).toString()) }
+    var captured by rememberSaveable { mutableStateOf(existing?.captured ?: false) }
+    var fieldNotes by rememberSaveable { mutableStateOf(existing?.fieldNotes ?: "") }
+    var validationError by rememberSaveable { mutableStateOf<String?>(null) }
+    var showCalc by rememberSaveable { mutableStateOf(false) }
 
     AlertDialog(
         onDismissRequest = onDismiss,

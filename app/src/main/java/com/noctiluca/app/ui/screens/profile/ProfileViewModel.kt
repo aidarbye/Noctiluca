@@ -66,12 +66,21 @@ class ProfileViewModel(
         initialValue = ProfileUiState()
     )
 
-    fun refreshProfile() {
+    private var lastProfileRefreshAt: Long = 0L
+
+    fun refreshProfile(force: Boolean = false) {
+        val now = System.currentTimeMillis()
+        if (!force && now - lastProfileRefreshAt < 60_000L && lastProfileRefreshAt > 0L) {
+            return
+        }
         viewModelScope.launch {
             if (!uiState.value.session.isAuthenticated) return@launch
             transientState.update { it.copy(isRefreshing = true, errorMessage = null) }
             when (val result = authRepository.refreshProfile()) {
-                is AppResult.Success -> transientState.update { it.copy(isRefreshing = false) }
+                is AppResult.Success -> {
+                    lastProfileRefreshAt = System.currentTimeMillis()
+                    transientState.update { it.copy(isRefreshing = false) }
+                }
                 is AppResult.Error -> transientState.update {
                     it.copy(isRefreshing = false, errorMessage = result.message)
                 }

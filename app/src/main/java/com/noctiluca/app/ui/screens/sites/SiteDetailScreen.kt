@@ -47,6 +47,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -79,7 +80,7 @@ fun SiteDetailScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
-    var showReportDialog by remember { mutableStateOf(false) }
+    var showReportDialog by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(state.feedbackMessage) {
         val msg = state.feedbackMessage
@@ -402,11 +403,11 @@ private fun PostSkyReportDialog(
     onDismiss: () -> Unit,
     onSubmit: (Int, Int, Int, String) -> Unit
 ) {
-    var bortle by remember { mutableFloatStateOf(initialBortle.toFloat()) }
-    var transparency by remember { mutableFloatStateOf(4f) }
-    var seeing by remember { mutableFloatStateOf(4f) }
-    var notes by remember { mutableStateOf("") }
-    var errorText by remember { mutableStateOf<String?>(null) }
+    var bortle by rememberSaveable { mutableFloatStateOf(initialBortle.toFloat()) }
+    var transparency by rememberSaveable { mutableFloatStateOf(4f) }
+    var seeing by rememberSaveable { mutableFloatStateOf(4f) }
+    var notes by rememberSaveable { mutableStateOf("") }
+    var errorText by rememberSaveable { mutableStateOf<String?>(null) }
 
     AlertDialog(
         onDismissRequest = onDismiss,

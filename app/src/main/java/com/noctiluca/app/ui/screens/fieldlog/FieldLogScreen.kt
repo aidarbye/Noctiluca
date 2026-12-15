@@ -57,6 +57,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -90,9 +91,9 @@ fun FieldLogScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
-    var showCreateDialog by remember { mutableStateOf(false) }
-    var initialSiteForDialog by remember { mutableStateOf<String?>(null) }
-    var showCalculatorDialog by remember { mutableStateOf(false) }
+    var showCreateDialog by rememberSaveable { mutableStateOf(false) }
+    var initialSiteForDialog by rememberSaveable { mutableStateOf<String?>(null) }
+    var showCalculatorDialog by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(preselectedSiteId) {
         if (!preselectedSiteId.isNullOrBlank()) {
@@ -405,13 +406,13 @@ fun ExpeditionEditorDialog(
     onDismiss: () -> Unit,
     onSave: (String, String?, String, String, String, Int) -> Unit
 ) {
-    var title by remember { mutableStateOf(initialTitle) }
-    var selectedSiteId by remember { mutableStateOf(initialSiteId) }
-    var plannedDate by remember { mutableStateOf(initialDate) }
-    var gearSummary by remember { mutableStateOf(initialGear) }
-    var notes by remember { mutableStateOf(initialNotes) }
-    var bortle by remember { mutableFloatStateOf(initialBortle.toFloat()) }
-    var errorText by remember { mutableStateOf<String?>(null) }
+    var title by rememberSaveable { mutableStateOf(initialTitle) }
+    var selectedSiteId by rememberSaveable { mutableStateOf(initialSiteId) }
+    var plannedDate by rememberSaveable { mutableStateOf(initialDate) }
+    var gearSummary by rememberSaveable { mutableStateOf(initialGear) }
+    var notes by rememberSaveable { mutableStateOf(initialNotes) }
+    var bortle by rememberSaveable { mutableFloatStateOf(initialBortle.toFloat()) }
+    var errorText by rememberSaveable { mutableStateOf<String?>(null) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -522,10 +523,11 @@ fun OfflineExposureCalculatorDialog(
     onDismiss: () -> Unit,
     onApplyShutter: ((Double, Int, Int) -> Unit)? = null
 ) {
-    var preset by remember { mutableStateOf(SensorPreset.APS_C) }
-    var focalText by remember { mutableStateOf("24") }
-    var apertureText by remember { mutableStateOf("2.0") }
-    var declinationText by remember { mutableStateOf("20") }
+    var presetName by rememberSaveable { mutableStateOf(SensorPreset.APS_C.name) }
+    val preset = SensorPreset.entries.firstOrNull { it.name == presetName } ?: SensorPreset.APS_C
+    var focalText by rememberSaveable { mutableStateOf("24") }
+    var apertureText by rememberSaveable { mutableStateOf("2.0") }
+    var declinationText by rememberSaveable { mutableStateOf("20") }
 
     val focal = focalText.toDoubleOrNull() ?: 24.0
     val aperture = apertureText.toDoubleOrNull() ?: 2.0
@@ -556,7 +558,7 @@ fun OfflineExposureCalculatorDialog(
                     items(SensorPreset.entries) { option ->
                         FilterChip(
                             selected = preset == option,
-                            onClick = { preset = option },
+                            onClick = { presetName = option.name },
                             label = { Text(option.label) }
                         )
                     }

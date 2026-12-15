@@ -53,6 +53,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -80,8 +81,8 @@ fun SitesScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
-    var showCreateDialog by remember { mutableStateOf(false) }
-    var showGuestPrompt by remember { mutableStateOf(false) }
+    var showCreateDialog by rememberSaveable { mutableStateOf(false) }
+    var showGuestPrompt by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         viewModel.refreshSites(force = false)
@@ -391,14 +392,14 @@ private fun CreateSiteDialog(
     onDismiss: () -> Unit,
     onSubmit: (String, String, Double, Double, Int, Int, String) -> Unit
 ) {
-    var name by remember { mutableStateOf("") }
-    var region by remember { mutableStateOf("") }
-    var latText by remember { mutableStateOf("") }
-    var lonText by remember { mutableStateOf("") }
-    var bortleText by remember { mutableStateOf("2") }
-    var elevationText by remember { mutableStateOf("1800") }
-    var description by remember { mutableStateOf("") }
-    var validationError by remember { mutableStateOf<String?>(null) }
+    var name by rememberSaveable { mutableStateOf("") }
+    var region by rememberSaveable { mutableStateOf("") }
+    var latText by rememberSaveable { mutableStateOf("") }
+    var lonText by rememberSaveable { mutableStateOf("") }
+    var bortleText by rememberSaveable { mutableStateOf("2") }
+    var elevationText by rememberSaveable { mutableStateOf("1800") }
+    var description by rememberSaveable { mutableStateOf("") }
+    var validationError by rememberSaveable { mutableStateOf<String?>(null) }
 
     AlertDialog(
         onDismissRequest = onDismiss,

@@ -57,6 +57,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -84,7 +85,7 @@ fun ProfileScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
-    var showEditDialog by remember { mutableStateOf(false) }
+    var showEditDialog by rememberSaveable { mutableStateOf(false) }
     var hasNotificationPerm by remember { mutableStateOf(notificationHelper.hasNotificationPermission()) }
 
     val permissionLauncher = rememberLauncherForActivityResult(
@@ -95,7 +96,7 @@ fun ProfileScreen(
 
     LaunchedEffect(state.session.isAuthenticated) {
         if (state.session.isAuthenticated) {
-            viewModel.refreshProfile()
+            viewModel.refreshProfile(force = false)
         }
     }
 
@@ -130,7 +131,7 @@ fun ProfileScreen(
                 },
                 actions = {
                     if (state.session.isAuthenticated) {
-                        IconButton(onClick = viewModel::refreshProfile) {
+                        IconButton(onClick = { viewModel.refreshProfile(force = true) }) {
                             Icon(imageVector = Icons.Outlined.Refresh, contentDescription = "Refresh remote profile")
                         }
                     }
@@ -161,7 +162,7 @@ fun ProfileScreen(
                         message = state.errorMessage.orEmpty(),
                         isError = true,
                         actionLabel = "Retry",
-                        onAction = viewModel::refreshProfile
+                        onAction = { viewModel.refreshProfile(force = true) }
                     )
                 }
             }
@@ -546,12 +547,12 @@ private fun EditProfileDialog(
     onDismiss: () -> Unit,
     onSave: (String, String, Int, String, String) -> Unit
 ) {
-    var displayName by remember { mutableStateOf(profile.displayName) }
-    var handle by remember { mutableStateOf(profile.observatoryHandle) }
-    var bortle by remember { mutableFloatStateOf(profile.homeBortle.toFloat()) }
-    var optics by remember { mutableStateOf(profile.primaryOptics) }
-    var bio by remember { mutableStateOf(profile.bio) }
-    var validationError by remember { mutableStateOf<String?>(null) }
+    var displayName by rememberSaveable { mutableStateOf(profile.displayName) }
+    var handle by rememberSaveable { mutableStateOf(profile.observatoryHandle) }
+    var bortle by rememberSaveable { mutableFloatStateOf(profile.homeBortle.toFloat()) }
+    var optics by rememberSaveable { mutableStateOf(profile.primaryOptics) }
+    var bio by rememberSaveable { mutableStateOf(profile.bio) }
+    var validationError by rememberSaveable { mutableStateOf<String?>(null) }
 
     AlertDialog(
         onDismissRequest = onDismiss,

@@ -17,7 +17,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -68,10 +68,7 @@ fun NoctilucaApp(container: AppContainer) {
     )
 
     LaunchedEffect(Unit) {
-        val restored = container.authRepository.initializeSession()
-        if (restored.isAuthenticated) {
-            container.authRepository.refreshProfile()
-        }
+        container.authRepository.ensureSessionRestoredOnce()
     }
 
     NoctilucaTheme(nightVisionEnabled = settings.nightVisionEnabled) {
@@ -79,7 +76,7 @@ fun NoctilucaApp(container: AppContainer) {
         val navBackStackEntry by navController.currentBackStackEntryAsState()
         val currentRoute = navBackStackEntry?.destination?.route
         val showBottomBar = TopLevelTabs.any { it.route == currentRoute }
-        var preselectedSiteForExpedition by remember { mutableStateOf<String?>(null) }
+        var preselectedSiteForExpedition by rememberSaveable { mutableStateOf<String?>(null) }
 
         fun navigateTopLevel(route: String) {
             navController.navigate(route) {
